@@ -5,12 +5,21 @@ All notable changes, newest first. Each entry says what an upgrade needs.
 ## Unreleased
 
 ### Added
-- Alt+Tab lists applications, not windows, and choosing one brings all its
-  windows forward.
+- **Text keys** (`mac-text-keys@gostega`), a second, separate extension:
+  Alt+Backspace deletes from the cursor to the start of the line in any app.
+  In a terminal it sends Ctrl+U (or Ctrl+W, by setting). Its settings hold
+  the shortcut, the terminal action and which windows count as terminals.
+- **App switching** (`mac-switching@gostega`): Alt+Tab lists applications,
+  not windows, and choosing one brings all its windows forward.
 - Alt+&#96; switches straight to the current app's next window, with no popup,
   in a fixed order; Shift+Alt+&#96; goes back; minimised windows are skipped.
 - Settings to turn each behaviour off.
-- `install.sh` installs from a clone (symlinked) or via `curl | bash`, and
-  `--uninstall` removes it.
+- `install.sh` installs both extensions, or the ones named (`switching`,
+  `text-keys`), from a clone (symlinked) or via `curl | bash`;
+  `--uninstall` takes the same names.
+
+### Changed
+- The repo is now `gostega/cinnamon-mac` (was `cinnamon-mac-switching`);
+  GitHub redirects the old name.
 
 Upgrade: nothing to do

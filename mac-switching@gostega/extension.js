@@ -1,4 +1,4 @@
-// Mac-style App Switching for Cinnamon -- github.com/gostega/cinnamon-mac-switching
+// Mac-style App Switching for Cinnamon -- github.com/gostega/cinnamon-mac
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 //   Alt+Tab  -> one entry per application (its most recent window), and
