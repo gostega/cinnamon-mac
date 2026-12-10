@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Install and enable the mac-switching@gostega Cinnamon extension for the
 # current user, or remove it with --uninstall.
 #
