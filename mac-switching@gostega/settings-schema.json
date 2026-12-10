@@ -1,0 +1,28 @@
+{
+    "group-alt-tab": {
+        "type": "switch",
+        "default": true,
+        "description": "Alt+Tab shows one entry per application",
+        "tooltip": "Each app appears once, as its most recently used window. Alt+` moves between that app's windows."
+    },
+    "raise-app-windows": {
+        "type": "switch",
+        "default": true,
+        "dependency": "group-alt-tab",
+        "description": "Bring all of an application's windows forward when switching to it",
+        "tooltip": "As macOS does with Cmd+Tab. Minimised windows stay minimised."
+    },
+    "instant-same-app": {
+        "type": "switch",
+        "default": true,
+        "description": "Alt+` switches between the current app's windows instantly, with no popup",
+        "tooltip": "Each press goes to the next window, in a fixed order. Shift+Alt+` goes back. Turn off to get Cinnamon's own Alt+` switcher popup."
+    },
+    "same-app-skip-minimized": {
+        "type": "switch",
+        "default": true,
+        "dependency": "instant-same-app",
+        "description": "Alt+` skips minimised windows",
+        "tooltip": "As macOS does with Cmd+`."
+    }
+}
