@@ -49,3 +49,8 @@ than breaking Alt+Tab.
 It works with every Alt+Tab style Cinnamon offers (icons, thumbnails,
 coverflow, timeline). Windows on other workspaces are included only if
 Cinnamon's "Alt-Tab switcher shows windows from all workspaces" setting is on.
+
+## License
+
+GPL-2.0-or-later, as for Cinnamon itself and the extensions on Cinnamon
+Spices. See [LICENSE](LICENSE).
