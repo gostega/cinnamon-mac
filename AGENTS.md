@@ -5,7 +5,7 @@
 ## What this is
 
 A Cinnamon extension (`mac-switching@gostega/`) that makes window switching
-work like macOS: Alt+Tab goes between applications, Alt+` goes straight to the
+work like macOS: Alt+Tab goes between applications, Alt+&#96; goes straight to the
 current app's next window with no popup. `README.md` is the user view.
 
 ## Layout
@@ -40,7 +40,7 @@ and Looking Glass (Alt+F2, `lg`).
   Inside `appSwitcher.js` the constructor calls `getWindowsForBinding` by
   bare name, so the module patch alone may not reach it. Grouping is
   idempotent, so doing it twice is safe.
-- **Alt+` cycles by `get_stable_sequence()` (creation order), not recency.**
+- **Alt+&#96; cycles by `get_stable_sequence()` (creation order), not recency.**
   With recency, repeated presses only alternate between the two most recent
   windows.
 - **A missing Cinnamon internal is logged, not fatal.** If a future Cinnamon
