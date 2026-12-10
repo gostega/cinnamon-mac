@@ -1,24 +1,49 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Install and enable the mac-switching@gostega Cinnamon extension for the
-# current user, or remove it with --uninstall.
+# Install and enable the cinnamon-mac extensions for the current user, or
+# remove them with --uninstall. Each is a separate Cinnamon extension, so
+# name the ones you want; with no names, both.
 #
-#   From a clone:   bash install.sh          (symlinks the clone, so git pull updates it)
-#   Without one:    curl -fsSL https://raw.githubusercontent.com/gostega/cinnamon-mac-switching/main/install.sh | bash
-#                   (downloads main and copies the extension in)
-#   Remove:         bash install.sh --uninstall
+#   switching   Alt+Tab by application, instant Alt+`       (mac-switching@gostega)
+#   text-keys   Alt+Backspace deletes to the line start     (mac-text-keys@gostega)
+#
+#   From a clone:   bash install.sh [switching] [text-keys]
+#                   (symlinks the clone, so git pull updates it)
+#   Without one:    curl -fsSL https://raw.githubusercontent.com/gostega/cinnamon-mac/main/install.sh | bash -s -- [names]
+#                   (downloads main and copies the extensions in)
+#   Remove:         bash install.sh --uninstall [names]
 #
 # Runs as your user, not root: Cinnamon extensions and the list of enabled
 # ones are per-user. Cinnamon picks up the change immediately, so there is no
-# need to log out.
+# need to log out. Each can also be turned off on its own in System Settings >
+# Extensions.
 set -euo pipefail
 
-UUID=mac-switching@gostega
-REPO=gostega/cinnamon-mac-switching
+REPO=gostega/cinnamon-mac
 DEST_DIR="$HOME/.local/share/cinnamon/extensions"
-DEST="$DEST_DIR/$UUID"
+ALL=(switching text-keys)
+declare -A UUIDS=([switching]=mac-switching@gostega [text-keys]=mac-text-keys@gostega)
+declare -A DONE_MSG=(
+  [switching]="Alt+Tab now lists applications; Alt+\` steps through the current app's windows."
+  [text-keys]="Alt+Backspace now deletes to the start of the line."
+)
+declare -A UNDONE_MSG=(
+  [switching]="Alt+Tab and Alt+\` are back to stock Cinnamon."
+  [text-keys]="Alt+Backspace is back to stock behaviour."
+)
 
 die() { echo "FAIL: $*" >&2; exit 1; }
+
+uninstall=0
+names=()
+for arg in "$@"; do
+  case "$arg" in
+    --uninstall) uninstall=1 ;;
+    *) [[ -n "${UUIDS[$arg]:-}" ]] || die "unknown extension '$arg' (choose from: ${ALL[*]})"
+       names+=("$arg") ;;
+  esac
+done
+((${#names[@]})) || names=("${ALL[@]}")
 
 [[ $EUID -ne 0 ]] || die "do not run as root -- Cinnamon extensions are per-user"
 command -v gsettings >/dev/null || die "gsettings not found -- this needs a Cinnamon desktop"
@@ -28,7 +53,7 @@ gsettings get org.cinnamon enabled-extensions >/dev/null 2>&1 \
 
 # enabled-extensions is a GVariant string array: ['a@x', 'b@y'] or @as [].
 set_enabled() {
-  python3 -I - "$1" "$UUID" <<'PY'
+  python3 -I - "$1" "$2" <<'PY'
 import ast, subprocess, sys
 action, uuid = sys.argv[1], sys.argv[2]
 raw = subprocess.check_output(["gsettings", "get", "org.cinnamon", "enabled-extensions"], text=True).strip()
@@ -41,49 +66,60 @@ subprocess.check_call(["gsettings", "set", "org.cinnamon", "enabled-extensions",
 PY
 }
 
-if [[ "${1:-}" == "--uninstall" ]]; then
-  set_enabled remove
-  if [[ -L "$DEST" ]]; then
-    rm "$DEST"
-  elif [[ -d "$DEST" ]]; then
-    rm -r "$DEST"
-  fi
-  echo "==> Disabled and removed $UUID. Alt+Tab and Alt+\` are back to stock Cinnamon."
+if ((uninstall)); then
+  for name in "${names[@]}"; do
+    uuid=${UUIDS[$name]}
+    dest="$DEST_DIR/$uuid"
+    set_enabled remove "$uuid"
+    if [[ -L "$dest" ]]; then
+      rm "$dest"
+    elif [[ -d "$dest" ]]; then
+      rm -r "$dest"
+    fi
+    echo "==> Disabled and removed $uuid. ${UNDONE_MSG[$name]}"
+  done
   exit 0
 fi
 
 mkdir -p "$DEST_DIR"
 
-# A clone has the extension directory next to this script; a piped script
-# has no file of its own (BASH_SOURCE is empty).
-here=""
+# A clone has the extension directories next to this script; a piped script
+# has no file of its own (BASH_SOURCE is empty), so it downloads main once.
+src=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  [[ -f "$here/${UUIDS[switching]}/extension.js" ]] && src="$here"
 fi
-
-if [[ -n "$here" && -f "$here/$UUID/extension.js" ]]; then
-  if [[ -e "$DEST" && ! -L "$DEST" ]]; then
-    die "$DEST exists and is not a symlink -- run '$0 --uninstall' first"
-  fi
-  ln -sfn "$here/$UUID" "$DEST"
-  echo "==> Linked $DEST -> $here/$UUID"
-else
+link=1
+if [[ -z "$src" ]]; then
+  link=0
   command -v curl >/dev/null || die "curl not found"
   command -v tar >/dev/null || die "tar not found"
-  tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
+  src="$(mktemp -d)"
+  trap 'rm -rf "$src"' EXIT
   curl -fsSL "https://codeload.github.com/$REPO/tar.gz/refs/heads/main" \
-    | tar -xz -C "$tmp" --strip-components=1
-  [[ -f "$tmp/$UUID/extension.js" ]] || die "download did not contain $UUID"
-  [[ -L "$DEST" ]] && rm "$DEST"
-  rm -rf "$DEST"
-  cp -r "$tmp/$UUID" "$DEST"
-  echo "==> Installed $DEST from github.com/$REPO (main)"
+    | tar -xz -C "$src" --strip-components=1
 fi
 
-set_enabled add
-echo "==> Enabled $UUID"
+for name in "${names[@]}"; do
+  uuid=${UUIDS[$name]}
+  dest="$DEST_DIR/$uuid"
+  [[ -f "$src/$uuid/extension.js" ]] || die "$uuid not found in the download"
+  if ((link)); then
+    if [[ -e "$dest" && ! -L "$dest" ]]; then
+      die "$dest exists and is not a symlink -- run '$0 --uninstall $name' first"
+    fi
+    ln -sfn "$src/$uuid" "$dest"
+    echo "==> Linked $dest -> $src/$uuid"
+  else
+    [[ -L "$dest" ]] && rm "$dest"
+    rm -rf "$dest"
+    cp -r "$src/$uuid" "$dest"
+    echo "==> Installed $dest from github.com/$REPO (main)"
+  fi
+  set_enabled add "$uuid"
+  echo "==> Enabled $uuid. ${DONE_MSG[$name]}"
+done
 echo
-echo "Alt+Tab now lists applications; Alt+\` steps through the current app's windows."
-echo "Settings: System Settings > Extensions > Mac-style App Switching."
-echo "Remove:   bash install.sh --uninstall"
+echo "Settings: System Settings > Extensions (each has its own switch and cog)."
+echo "Remove:   bash install.sh --uninstall [${ALL[*]}]"

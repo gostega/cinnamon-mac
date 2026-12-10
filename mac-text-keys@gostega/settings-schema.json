@@ -1,0 +1,24 @@
+{
+    "binding": {
+        "type": "keybinding",
+        "default": "<Alt>BackSpace",
+        "description": "Delete to the start of the line",
+        "tooltip": "Deletes from the cursor to the start of the line in the focused app."
+    },
+    "terminal-action": {
+        "type": "combobox",
+        "default": "line",
+        "options": {
+            "Delete to the start of the line (Ctrl+U)": "line",
+            "Delete the previous word (Ctrl+W)": "word"
+        },
+        "description": "In a terminal",
+        "tooltip": "Terminals do not understand Shift+Home, so they get a shell shortcut instead."
+    },
+    "terminal-pattern": {
+        "type": "entry",
+        "default": "term|kitty|alacritty|konsole|tilix|ghostty|wezterm|foot|guake|tilda|kgx|ptyxis|^st(-|$)",
+        "description": "Terminal window classes (regular expression)",
+        "tooltip": "Windows whose class matches this, ignoring case, are treated as terminals."
+    }
+}

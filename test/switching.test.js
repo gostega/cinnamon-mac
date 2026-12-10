@@ -1,7 +1,7 @@
 // Runs extension.js in a Node vm against a stubbed Cinnamon, so the logic
 // (grouping, cycling, raising, restoring) is checked without a desktop.
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Run with: node --test test/
+// Run with: node --test test/*.test.js
 'use strict';
 
 const test = require('node:test');
