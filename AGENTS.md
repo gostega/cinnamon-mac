@@ -26,6 +26,8 @@ name in `install.sh`'s `UUIDS`, and its uuid in the Makefile.
 | `mac-text-keys@gostega/extension.js` | the hotkey and the keys it types through a Clutter virtual keyboard |
 | `mac-text-keys@gostega/heldkeys.py` | prints which named keys are physically held, per real keyboard (ctypes against libX11/libXi, no packages) |
 | `*/settings-schema.json` | each extension's settings dialog |
+| `*/icon.png` | each extension's icon (square; Cinnamon's Extensions list and Spices show it) |
+| `spices/<uuid>/` | what Cinnamon Spices needs beside the extension: `info.json`, its own `README.md`, `screenshot.png`. `make spices` assembles the Spices layout; `spices/README.md` is the submission procedure |
 | `install.sh` | per-user install of named extensions (symlink from a clone, or download when piped from curl), enable, `--uninstall` |
 | `test/switching.test.js`, `test/text-keys.test.js` | run each `extension.js` in a Node `vm` against stubbed Cinnamon modules |
 
@@ -65,6 +67,12 @@ Switching:
   `orig`. The test `disable restores every patch…` guards this.
 - **A missing Cinnamon internal is logged, not fatal.** If a future Cinnamon
   renames what this patches, `enable()` leaves that part stock.
+
+- **Keep both extensions acceptable to Cinnamon Spices** (`spices/README.md`):
+  ASCII-only `metadata.json` with no `icon`/`dangerous`/`last-edited`, a
+  square `icon.png`, external programs only via `Gio.Subprocess` argv arrays
+  and async, settings only through `settings-schema.json`. `make build`
+  checks the mechanical part. **Never change a UUID**: Spices keys on it.
 
 Text keys:
 
