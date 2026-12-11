@@ -1,4 +1,4 @@
-# cinnamon-mac -- Cinnamon extensions that make it feel like a Mac; nothing compiles.
+# cinnamon-macos -- Cinnamon extensions that make it feel like a Mac; nothing compiles.
 UUIDS := mac-switching@gostega mac-text-keys@gostega
 
 .PHONY: build test run uninstall

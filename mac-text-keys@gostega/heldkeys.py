@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Mac-style Text Keys for Cinnamon -- github.com/gostega/cinnamon-mac
+# Mac-style Text Keys for Cinnamon -- github.com/gostega/cinnamon-macos
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Print the X keycodes of the named keys that are physically held right now,
