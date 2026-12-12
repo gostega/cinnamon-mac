@@ -13,7 +13,7 @@ on). `README.md` is the user view.
 | Extension | Does |
 |---|---|
 | `mac-switching@gostega/` | Alt+Tab by application; Alt+&#96; goes straight to the app's next window, no popup |
-| `mac-text-keys@gostega/` | Alt+Backspace deletes to the start of the line in any app (Ctrl+U in a terminal) |
+| `mac-text-keys@gostega/` | Alt+Backspace deletes to the start of the line in any app (Ctrl+U in a terminal); opt-in Alt+Left/Right to line start/end |
 
 A new Mac-style behaviour goes in as a new `<name>@gostega/` directory, a
 name in `install.sh`'s `UUIDS`, and its uuid in the Makefile.
@@ -23,7 +23,7 @@ name in `install.sh`'s `UUIDS`, and its uuid in the Makefile.
 | Path | Holds |
 |---|---|
 | `mac-switching@gostega/extension.js` | runtime patches to `imports.ui.appSwitcher.appSwitcher`, and the `switch-group` keybinding handler |
-| `mac-text-keys@gostega/extension.js` | the hotkey and the keys it types through a Clutter virtual keyboard |
+| `mac-text-keys@gostega/extension.js` | the `ACTIONS` table (each shortcut, the switch that enables it, what it types in an app and in a terminal), and the virtual keyboard that types it |
 | `mac-text-keys@gostega/heldkeys.py` | prints which named keys are physically held, per real keyboard (ctypes against libX11/libXi, no packages) |
 | `*/settings-schema.json` | each extension's settings dialog |
 | `install.sh` | per-user install of named extensions (symlink from a clone, or download when piped from curl), enable, `--uninstall` |
@@ -68,7 +68,12 @@ Switching:
 
 Text keys:
 
-- **Release Backspace before typing anything.** The shortcut's passive grab
+- **A new shortcut is a row in `ACTIONS`.** Give it the triggering `key`
+  (released first, see below) and, if it takes a key an app already uses,
+  a `switch` in `settings-schema.json` that defaults to off. Alt+Left/Right
+  default off because browsers and file managers use them for Back/Forward.
+
+- **Release the triggering key before typing anything.** The shortcut's passive grab
   stays active until Backspace is released, and while it is, synthetic keys
   go to Cinnamon instead of the app. Sending the release first ends it.
 - **Let go of the modifiers, then press back only the physically held ones.**

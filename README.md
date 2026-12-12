@@ -9,7 +9,8 @@ by macOS:
   Alt+Backtick window switching that moves between windows of the same
   application without a popup (like Cmd+&#96;).
 - **Mac-style Text Keys** makes Alt+Backspace delete to the start of the
-  line in any app, like Cmd+Backspace.
+  line in any app, like Cmd+Backspace, and optionally Alt+Left/Right jump
+  to the start/end of the line, like Cmd+Left/Right.
 
 Install either or both. Each has its own on/off switch in System Settings →
 Extensions, and each behaviour inside an extension can be turned off on its
@@ -47,13 +48,22 @@ the current app's windows.
 | Keys | Stock Cinnamon | With the extension |
 |---|---|---|
 | **Alt+Backspace** | depends on the app; deletes a word in a terminal | deletes from the cursor to the **start of the line**, in any app, as Cmd+Backspace does |
+| **Alt+Left / Alt+Right** (off until you switch it on) | Back / Forward in browsers and file managers | go to the **start / end of the line**, as Cmd+Left/Right do |
+| **Alt+Shift+Left / Alt+Shift+Right** (same switch) | nothing in most apps | **select** to the start / end of the line, as Cmd+Shift+Left/Right do |
 
 - **In a terminal** it sends Ctrl+U, which deletes to the start of the line
   in bash and zsh. A setting switches terminals to Ctrl+W (delete the
   previous word, like stock Alt+Backspace) instead. Which windows count as
   terminals is also a setting (find a window's class with `xprop WM_CLASS`).
-- **Holding Alt** and pressing Backspace again deletes the next line up, as
-  on a Mac.
+- **Alt+Left/Right is off by default**, because turning it on takes Alt+Left
+  and Alt+Right away from browsers and file managers, where they mean Back
+  and Forward. (A Mac doesn't have that clash: it tells a text box from a
+  page, and Cinnamon can't see which has focus.) Switch it on in the cog:
+  "Alt+Left / Alt+Right go to the start / end of the line". In a terminal
+  they send Home and End; with Shift they move without selecting, since a
+  shell has no selection.
+- **Holding Alt** and pressing the key again repeats it: Backspace deletes
+  the next line up, as on a Mac.
 - **Limits.** In an editor where Home goes to the first non-blank character
   (VS Code, for one), it deletes back to the indent, not column 0. With text
   already selected it deletes from the selection's anchor to the line
@@ -119,10 +129,12 @@ it.
 
 Cinnamon can't reach into another app's text, so the extension types for you.
 It takes the shortcut, lets go of Alt (the app would otherwise see
-Alt+Shift+Home), and sends Shift+Home then Backspace to the focused window,
-or Ctrl+U to a terminal. `heldkeys.py` then asks each real keyboard which
-modifiers are still down, and the extension presses those back, so holding
-Alt and pressing Backspace again deletes the next line.
+Alt+Shift+Home), and sends the stock keys for it to the focused window:
+Shift+Home then Backspace to delete, Home or End to move, Shift+Home or
+Shift+End to select (Ctrl+U, Home and End in a terminal). Nothing about the
+app changes, so it works wherever those stock keys do. `heldkeys.py` then
+asks each real keyboard which modifiers are still down, and the extension
+presses those back, so holding Alt and pressing the key again repeats it.
 
 ## Credits
 

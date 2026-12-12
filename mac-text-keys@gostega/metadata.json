@@ -1,7 +1,7 @@
 {
     "uuid": "mac-text-keys@gostega",
     "name": "Mac-style Text Keys",
-    "description": "Alt+Backspace deletes to the start of the line in any app, like Cmd+Backspace on a Mac.",
+    "description": "Alt+Backspace deletes to the start of the line in any app, like Cmd+Backspace on a Mac; optionally Alt+Left/Right go to the start/end of the line.",
     "url": "https://github.com/gostega/cinnamon-macos",
     "cinnamon-version": ["6.0", "6.2", "6.4", "6.6"]
 }
