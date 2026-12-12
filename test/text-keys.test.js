@@ -16,7 +16,7 @@ const SRC = fs.readFileSync(path.join(DIR, 'extension.js'), 'utf8');
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(DIR, 'settings-schema.json'), 'utf8'));
 const DEFAULTS = Object.fromEntries(Object.entries(SCHEMA).map(([k, v]) => [k, v.default]));
 
-const KEYS = ['BackSpace', 'Home', 'u', 'w', 'Alt_L', 'Alt_R', 'Meta_L', 'Meta_R',
+const KEYS = ['BackSpace', 'Home', 'End', 'Left', 'Right', 'u', 'w', 'Alt_L', 'Alt_R', 'Meta_L', 'Meta_R',
     'Super_L', 'Super_R', 'Control_L', 'Control_R', 'Shift_L', 'Shift_R'];
 
 // helper: what heldkeys.py "prints"; null makes it fail.
@@ -78,11 +78,11 @@ function load({ focusClass = 'Brave-browser', settings = {}, helper = '' } = {})
             logError: m => calls.errors.push(m),
         },
     });
-    vm.runInContext(SRC + '\n;this.__ext = { init, enable, disable, isTerminal, deletionSteps };', ctx);
+    vm.runInContext(SRC + '\n;this.__ext = { init, enable, disable, isTerminal, stepsFor };', ctx);
     const ext = ctx.__ext;
     ext.init({ path: '/ext' });
     ext.enable();
-    const press = () => [...calls.hotkeys.values()][0].cb(null, null, null, null);
+    const press = (name = 'delete-line') => calls.hotkeys.get(`mac-text-keys-${name}`).cb(null, null, null, null);
     const changeSetting = (key, value) => {
         const s = settingCallbacks[key];
         s.cfg[s.prop] = value;
@@ -174,4 +174,58 @@ test('disable removes the shortcut and stops typing', () => {
     assert.equal(calls.finalized, 1);
     cb();
     assert.deepEqual(calls.typed, []);
+});
+
+// Alt+Left/Right: everything released except the triggering key differs.
+const releaseAll = key => [`${key}↑`, ...RELEASE_ALL.slice(1)];
+const LINE_HOTKEYS = [
+    ['mac-text-keys-delete-line', '<Alt>BackSpace'],
+    ['mac-text-keys-line-start', '<Alt>Left'],
+    ['mac-text-keys-line-end', '<Alt>Right'],
+    ['mac-text-keys-select-to-line-start', '<Alt><Shift>Left'],
+    ['mac-text-keys-select-to-line-end', '<Alt><Shift>Right'],
+];
+
+test('Alt+Left/Right are off by default, and all four bind when switched on', () => {
+    let { calls } = load();
+    assert.deepEqual([...calls.hotkeys.keys()], ['mac-text-keys-delete-line']);
+    ({ calls } = load({ settings: { 'line-keys': true } }));
+    assert.deepEqual([...calls.hotkeys.entries()].map(([n, v]) => [n, v.b]), LINE_HOTKEYS);
+});
+
+test('switching line keys off again unbinds them and keeps Alt+Backspace', () => {
+    const { calls, changeSetting } = load({ settings: { 'line-keys': true } });
+    changeSetting('line-keys', false);
+    assert.deepEqual([...calls.hotkeys.keys()], ['mac-text-keys-delete-line']);
+});
+
+test('in an app: Alt+Left is Home, Alt+Right is End, with Shift they select', () => {
+    const cases = {
+        'line-start': ['Home↓', 'Home↑'],
+        'line-end': ['End↓', 'End↑'],
+        'select-to-line-start': ['Shift_L↓', 'Home↓', 'Home↑', 'Shift_L↑'],
+        'select-to-line-end': ['Shift_L↓', 'End↓', 'End↑', 'Shift_L↑'],
+    };
+    for (const [name, keys] of Object.entries(cases)) {
+        const { calls, press } = load({ settings: { 'line-keys': true }, helper: '64' });
+        press(name);
+        const key = name.endsWith('start') ? 'Left' : 'Right';
+        assert.deepEqual(calls.typed, [...releaseAll(key), ...keys], name);
+        assert.deepEqual(calls.codes, ['64↓'], `${name} presses Alt back`);
+    }
+});
+
+test('in a terminal: Home and End, without selecting', () => {
+    for (const [name, key] of [['line-start', 'Home'], ['select-to-line-start', 'Home'],
+        ['line-end', 'End'], ['select-to-line-end', 'End']]) {
+        const { calls, press } = load({ focusClass: 'Gnome-terminal', settings: { 'line-keys': true } });
+        press(name);
+        assert.deepEqual(calls.typed.slice(RELEASE_ALL.length), [`${key}↓`, `${key}↑`], name);
+    }
+});
+
+test('disable removes every shortcut, line keys included', () => {
+    const { ext, calls } = load({ settings: { 'line-keys': true } });
+    ext.disable();
+    assert.equal(calls.hotkeys.size, 0);
 });

@@ -5,6 +5,12 @@
         "description": "Delete to the start of the line",
         "tooltip": "Deletes from the cursor to the start of the line in the focused app."
     },
+    "line-keys": {
+        "type": "switch",
+        "default": false,
+        "description": "Alt+Left / Alt+Right go to the start / end of the line (Shift selects)",
+        "tooltip": "Like Cmd+Left and Cmd+Right on a Mac. Off by default: browsers and file managers use Alt+Left and Alt+Right for Back and Forward, and those stop working while this is on."
+    },
     "terminal-action": {
         "type": "combobox",
         "default": "line",

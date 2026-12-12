@@ -5,6 +5,11 @@ All notable changes, newest first. Each entry says what an upgrade needs.
 ## Unreleased
 
 ### Added
+- **Text keys**: Alt+Left / Alt+Right go to the start / end of the line in
+  any app, and with Shift select to it, like Cmd+Left/Right on a Mac. Off
+  until switched on in its settings, since it takes Alt+Left/Right (Back /
+  Forward) from browsers and file managers. In a terminal they send Home and
+  End.
 - **Text keys** (`mac-text-keys@gostega`), a second, separate extension:
   Alt+Backspace deletes from the cursor to the start of the line in any app.
   In a terminal it sends Ctrl+U (or Ctrl+W, by setting). Its settings hold
