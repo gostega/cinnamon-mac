@@ -14,6 +14,9 @@ All notable changes, newest first. Each entry says what an upgrade needs.
 - Alt+&#96; switches straight to the current app's next window, with no popup,
   in a fixed order; Shift+Alt+&#96; goes back; minimised windows are skipped.
 - Settings to turn each behaviour off.
+- Each extension has an icon, shown in System Settings → Extensions.
+- `make spices` packages each extension for the Cinnamon Spices directory
+  (`spices/README.md`); `make build` checks the metadata rules Spices enforces.
 - `install.sh` installs both extensions, or the ones named (`switching`,
   `text-keys`), from a clone (symlinked) or via `curl | bash`;
   `--uninstall` takes the same names.
