@@ -1,4 +1,4 @@
-// Mac-style Text Keys for Cinnamon -- github.com/gostega/cinnamon-mac
+// Mac-style Text Keys for Cinnamon -- github.com/gostega/cinnamon-macos
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Alt+Backspace deletes from the cursor to the start of the line in any

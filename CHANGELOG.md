@@ -19,7 +19,9 @@ All notable changes, newest first. Each entry says what an upgrade needs.
   `--uninstall` takes the same names.
 
 ### Changed
-- The repo is now `gostega/cinnamon-mac` (was `cinnamon-mac-switching`);
-  GitHub redirects the old name.
+- The repo is now `gostega/cinnamon-macos` (was `cinnamon-mac`, and before
+  that `cinnamon-mac-switching`); GitHub redirects the old names.
+- The README explains each extension on its own, with a compatibility
+  section, in the words people search for.
 
 Upgrade: nothing to do

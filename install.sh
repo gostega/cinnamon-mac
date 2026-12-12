@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Install and enable the cinnamon-mac extensions for the current user, or
+# Install and enable the cinnamon-macos extensions for the current user, or
 # remove them with --uninstall. Each is a separate Cinnamon extension, so
 # name the ones you want; with no names, both.
 #
@@ -9,7 +9,7 @@
 #
 #   From a clone:   bash install.sh [switching] [text-keys]
 #                   (symlinks the clone, so git pull updates it)
-#   Without one:    curl -fsSL https://raw.githubusercontent.com/gostega/cinnamon-mac/main/install.sh | bash -s -- [names]
+#   Without one:    curl -fsSL https://raw.githubusercontent.com/gostega/cinnamon-macos/main/install.sh | bash -s -- [names]
 #                   (downloads main and copies the extensions in)
 #   Remove:         bash install.sh --uninstall [names]
 #
@@ -19,7 +19,7 @@
 # Extensions.
 set -euo pipefail
 
-REPO=gostega/cinnamon-mac
+REPO=gostega/cinnamon-macos
 DEST_DIR="$HOME/.local/share/cinnamon/extensions"
 ALL=(switching text-keys)
 declare -A UUIDS=([switching]=mac-switching@gostega [text-keys]=mac-text-keys@gostega)
